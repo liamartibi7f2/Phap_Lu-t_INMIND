@@ -1,0 +1,10 @@
+# Obsidian workspace & cache
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# Local tool / AI config
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
