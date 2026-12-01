@@ -1,0 +1,15 @@
+{
+  "cliPath": "C:\\Users\\ASUS\\AppData\\Local\\agy\\bin\\agy.exe",
+  "proxyUrl": "",
+  "model": "gemini-4-neon-high",
+  "hubPort": 0,
+  "autoStartHub": true,
+  "hubProfile": "antigravity-obsidian",
+  "defaultAgent": "",
+  "enableVaultRules": true,
+  "customRulesPath": "AGENTS.md",
+  "allowUnrestrictedTasks": false,
+  "unrestrictedConfirmed": false,
+  "hubUnrestrictedConfirmed": false,
+  "language": "auto"
+}
