@@ -10,7 +10,8 @@
 		{"id":"77d994a0e31cf323","x":940,"y":112,"width":560,"height":143,"type":"text","text":"Trách nhiệm do công trình xây dựng: Điều 627 BLDS 2005 quy định ->\n- Chủ sở hữu,người quản lý, sử dụng nhà cửa, công trình xây dựng khắc phải bồi thường thiệt hại nếu để công trình đó sụp đổ, hư hỏng, gây thiệt hại cho người khác."},
 		{"id":"107df05bf2ffa053","type":"text","text":"Nguyên tắc thời gian: - Sự kiện <- 1/1/2017 -> BLDS 2005                 /- Nghĩa vụ chậm thi hành án được \"Bổ sung (vì trước 2005 ko có)\" áp dụng **Điều 357** và **Điều 468**.","x":940,"y":-60,"width":560,"height":105,"color":"5"},
 		{"id":"4d1aee5fb6516318","x":940,"y":320,"width":560,"height":161,"type":"text","text":"Căn cứ phát sinh trách nhiệm + nghĩa vụ liên đới:\n- Khoản 1 Điều 604 (Căn cứu hát sinh trách nhiệm bồi thường thiệt hại ngoài hơn đồng.)\n- Khoản 1 Điều 605 (Nguyên tắc bồi thường toàn bộ, kịp thời) BLDS 2005."},
-		{"id":"2f56310f18294b5b","x":940,"y":540,"width":560,"height":127,"type":"text","text":"Năng lực chịu trách nhiệm của người dưới 15T:"}
+		{"id":"2f56310f18294b5b","x":940,"y":540,"width":560,"height":127,"type":"text","text":"Năng lực chịu trách nhiệm của người dưới 15T: \n- Khoản 2 / Khoản 3 Điều 606 BLDS 2005 quy định người chưa đủ 15 tuổi mà gây thiệt hại mà còn cha,mẹ thì cha, mẹ phải bồi tường thiệt hại.\n"},
+		{"id":"081e141a267cb637","x":940,"y":720,"width":560,"height":180,"type":"text","text":"Thiệt hại do tính mạng bị xâm phạm:\n- Điều 610 BLDS 2005 + Mục 2.2 Nghị quyết 03/2006/NQ-HDTP quy định: -> Chi phí hợp lý cho việc mai táng (mua xe q)"}
 	],
 	"edges":[
 		{"id":"626bd5c791711453","fromNode":"37ddd94bf249297b","fromSide":"right","toNode":"25a752ec856f1711","toSide":"left"},
@@ -22,6 +23,7 @@
 		{"id":"20d467f4a9247883","fromNode":"2c5af7da321b828b","fromSide":"right","toNode":"107df05bf2ffa053","toSide":"left"},
 		{"id":"1fecd2ebc08aa2f0","fromNode":"2c5af7da321b828b","fromSide":"right","toNode":"77d994a0e31cf323","toSide":"left"},
 		{"id":"07d1be4f253b7cd0","fromNode":"2c5af7da321b828b","fromSide":"right","toNode":"4d1aee5fb6516318","toSide":"left"},
-		{"id":"597d8b586fda09f9","fromNode":"2c5af7da321b828b","fromSide":"right","toNode":"2f56310f18294b5b","toSide":"left"}
+		{"id":"597d8b586fda09f9","fromNode":"2c5af7da321b828b","fromSide":"right","toNode":"2f56310f18294b5b","toSide":"left"},
+		{"id":"ffe7ef80225874f9","fromNode":"2c5af7da321b828b","fromSide":"right","toNode":"081e141a267cb637","toSide":"left"}
 	]
 }
