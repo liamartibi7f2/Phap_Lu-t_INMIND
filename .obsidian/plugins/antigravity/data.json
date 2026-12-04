@@ -8,8 +8,8 @@
   "defaultAgent": "",
   "enableVaultRules": true,
   "customRulesPath": "AGENTS.md",
-  "allowUnrestrictedTasks": false,
+  "allowUnrestrictedTasks": true,
   "unrestrictedConfirmed": false,
-  "hubUnrestrictedConfirmed": false,
+  "hubUnrestrictedConfirmed": true,
   "language": "auto"
 }
