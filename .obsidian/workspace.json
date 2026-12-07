@@ -11,14 +11,17 @@
             "id": "1fde983c818358a7",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "canvas",
               "state": {
-                "file": "TÌnh Huống Thực Tế/Drugging of Addicted Person..md",
-                "mode": "source",
-                "source": false
+                "file": "Tình huống Luật Random/Mô Hình IRAC (01-2017-DS-ST).canvas",
+                "viewState": {
+                  "x": -382.7277291424597,
+                  "y": -564.5462451533406,
+                  "zoom": -0.3662322890276791
+                }
               },
-              "icon": "lucide-file",
-              "title": "Drugging of Addicted Person."
+              "icon": "lucide-layout-dashboard",
+              "title": "Mô Hình IRAC (01-2017-DS-ST)"
             }
           }
         ]
@@ -156,22 +159,7 @@
             }
           },
           {
-            "id": "695173012d5d5e89",
-            "type": "leaf",
-            "state": {
-              "type": "outline",
-              "state": {
-                "file": "TÌnh Huống Thực Tế/Drugging of Addicted Person..md",
-                "followCursor": false,
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-list",
-              "title": "Outline"
-            }
-          },
-          {
-            "id": "021ab9ed6ad83bb7",
+            "id": "d3550f07025b0598",
             "type": "leaf",
             "state": {
               "type": "antigravity-hub-view",
@@ -181,7 +169,7 @@
             }
           },
           {
-            "id": "5ab7e85b569c6c88",
+            "id": "7237fa89b441c519",
             "type": "leaf",
             "state": {
               "type": "git-view",
@@ -191,11 +179,11 @@
             }
           }
         ],
-        "currentTab": 6
+        "currentTab": 5
       }
     ],
     "direction": "horizontal",
-    "width": 540.5
+    "width": 646.5
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -212,11 +200,11 @@
   },
   "active": "1fde983c818358a7",
   "lastOpenFiles": [
-    "Vạn Câu Hỏi Liên Kết/Câu hỏi cho Tình huống 01-2017..md",
-    "Luật Dân Sự/Khái Niệm Không Biết.md",
     "Tình huống Luật Random/Bản án số 01-2017-DS-ST (26-4-2017) Phú Thọ.md",
+    "Luật Dân Sự/Khái Niệm Không Biết.md",
+    "Tình huống Luật Random/Mô Hình IRAC (01-2017-DS-ST).canvas",
+    "Vạn Câu Hỏi Liên Kết/Câu hỏi cho Tình huống 01-2017..md",
     "TÌnh Huống Thực Tế/Drugging of Addicted Person..md",
-    "Tình huống Luật Random/Mô Hình IRAC.canvas",
     "Untitled.canvas",
     "TÌnh Huống Thực Tế",
     "Vạn Câu Hỏi Liên Kết",
