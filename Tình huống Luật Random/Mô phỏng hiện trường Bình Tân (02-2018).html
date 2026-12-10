@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mô hình 3D Hiện trường — Bình Tân, TP.HCM (02/2018)</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --fg: #f8fafc; --muted: #94a3b8;
+    --primary: #3b82f6; --primary-fg: #ffffff; --warn: #f59e0b; --err: #ef4444; --ok: #10b981;
+    --c2: #64748b; --c3: #0ea5e9; --c4: #a855f7; --c5: #f43f5e;
+  }
+  body.light {
+    --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --fg: #0f172a; --muted: #475569;
+    --primary: #2563eb; --primary-fg: #ffffff; --warn: #d97706; --err: #dc2626; --ok: #059669;
+    --c2: #64748b; --c3: #0284c7; --c4: #9333ea; --c5: #e11d48;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 10px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); font-size: 13px; }
+  .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 5px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.pri { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+  h1 { margin: 2px 0 4px; font-size: 15px; font-weight: 700; }
+  .sub { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button { cursor: pointer; font-family: inherit; font-size: 12px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); transition: 0.15s; }
+  button:hover { border-color: var(--primary); }
+  button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1.75fr 1fr; } }
+  .stage-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .toolbar { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .canvas-box { position: relative; width: 100%; height: 420px; background: var(--bg); }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .overlay-top { position: absolute; top: 8px; left: 8px; right: 8px; pointer-events: none; display: flex; justify-content: space-between; gap: 8px; }
+  .pill-hint { background: var(--card); border: 1px solid var(--border); opacity: 0.92; padding: 4px 9px; border-radius: 7px; font-size: 11px; color: var(--muted); }
+  .overlay-bot { position: absolute; bottom: 8px; left: 8px; pointer-events: none; background: var(--card); border: 1px solid var(--border); opacity: 0.92; padding: 4px 9px; border-radius: 7px; font-size: 11px; font-family: monospace; }
+  .timeline { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  @media (min-width: 640px) { .steps-grid { grid-template-columns: repeat(6, 1fr); } }
+  .step-btn { text-align: left; padding: 6px 8px; }
+  .step-btn .st-num { font-weight: 700; font-size: 11px; }
+  .step-btn .st-title { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-btn.active { border-color: var(--primary); background: rgba(59,130,246,0.16); color: var(--fg); }
+  .step-btn.active .st-num { color: var(--primary); }
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .box-info { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+  .box-info .lbl { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+  .box-info p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .zone-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .zone-btn { display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; }
+  .zone-tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0; }
+  .dist-list { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  .dist-list li { display: flex; justify-content: space-between; gap: 8px; }
+  .dist-list strong { color: var(--fg); font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card hdr">
+    <div>
+      <div class="badges">
+        <span class="badge pri">Mô hình 3D</span>
+        <span class="badge">131/48 Đường số 7, P. Bình Hưng Hòa, Q. Bình Tân, TP.HCM</span>
+      </div>
+      <h1>Mô phỏng 3D Không gian Hiện trường &amp; Diễn biến (13/02/2018)</h1>
+      <p class="sub">Kích thước ước lượng (~5.0m &times; 16.0m, gác lửng ~2.6m) phục vụ hình dung khoảng cách và suy luận pháp lý.</p>
+    </div>
+    <div class="btn-group">
+      <button id="btn-theme" title="Đổi giao diện Sáng / Tối">🌗 Giao diện</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card stage-card">
+      <div class="toolbar">
+        <div class="btn-group">
+          <span style="color:var(--muted);font-size:12px;">Tầng:</span>
+          <button class="layer-btn active" data-layer="both">Cả 2 tầng</button>
+          <button class="layer-btn" data-layer="ground">Tầng trệt</button>
+          <button class="layer-btn" data-layer="mezz">Gác lửng</button>
+        </div>
+        <div class="btn-group">
+          <button id="cam-iso">Góc chuẩn</button>
+          <button id="cam-front">Từ cửa</button>
+          <button id="cam-top">Từ trên</button>
+          <button id="cam-reset">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="cv"></canvas>
+        <div class="overlay-top">
+          <div class="pill-hint">Kéo để xoay 3D &bull; Cuộn để zoom &bull; Click nhãn để soi</div>
+        </div>
+        <div class="overlay-bot">Nhà ống: 5.0m &times; 16.0m | Gác lửng: 2.6m</div>
+      </div>
+
+      <div class="timeline">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div class="btn-group">
+            <button id="btn-prev">&larr; Trước</button>
+            <button id="btn-play" class="active">▶ Phát diễn biến</button>
+            <button id="btn-next">Sau &rarr;</button>
+          </div>
+          <span id="step-cnt" style="font-size:12px;color:var(--muted);font-family:monospace;">Bước 1 / 6</span>
+        </div>
+        <div id="step-pills" class="steps-grid"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <span id="d-badge" class="badge pri">Diễn biến bước 1</span>
+          <span id="d-time" style="font-size:11px;color:var(--muted);font-family:monospace;"></span>
+        </div>
+        <h2 id="d-title" style="margin:0 0 6px;font-size:14px;"></h2>
+        <p id="d-desc" style="margin:0;font-size:12px;line-height:1.5;"></p>
+        <div class="box-info">
+          <div class="lbl" style="color:var(--primary);">📏 Khoảng cách &amp; Không gian</div>
+          <p id="d-spatial"></p>
+        </div>
+        <div class="box-info">
+          <div class="lbl" style="color:var(--warn);">⚖️ Suy luận pháp lý (IRAC)</div>
+          <p id="d-legal"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);">Khu vực hiện trường (Click để soi)</div>
+        <div id="zone-list" class="zone-list"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);">Khoảng cách tham chiếu</div>
+        <ul class="dist-list">
+          <li><span>Gác Tình &rarr; PN Vợ chồng:</span><strong>~2.5 – 3.5 m</strong></li>
+          <li><span>PN trên gác &rarr; Đầu cầu thang:</span><strong>~3.0 – 4.0 m</strong></li>
+          <li><span>Chân cầu thang &rarr; Cửa chính:</span><strong>~5.5 – 6.5 m</strong></li>
+          <li><span>Lộ trình chạy thoát của bà Hồng:</span><strong>~10 – 12 m</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var HOUSE = { W: 5.0, L: 16.0, H: 4.9, Z: 2.6 };
+  var ZONES = [
+    { id: 'door', layer: 'ground', name: 'Cửa chính mặt tiền & Lối thoát', short: 'Cửa chính', x: 0.4, y: 0.0, w: 3.2, l: 0.4, z: 0, h: 2.5, cx: 2.0, cy: 0.5, cz: 0.2, ck: 'primary',
+      desc: 'Cửa sắt mặt tiền đường số 7 — lối ra vào duy nhất của căn nhà ống. Thi thể bà Mai Thị Hồng được phát hiện gục gần khu vực cửa ra vào này.',
+      spatial: 'Cách chân cầu thang ~6.0m; cách phòng ngủ trên gác ~11m theo lộ trình chạy. Ban đêm cửa khóa từ bên trong.',
+      legal: 'Bà Hồng chạy đến sát cửa chính nhưng không kịp mở khóa thoát ra ngoài cho thấy bị cáo truy sát quyết liệt tới cùng.' },
+    { id: 'workshop', layer: 'ground', name: 'Xưởng gia công máng xối inox (Trệt trước)', short: 'Xưởng inox', x: 0.2, y: 0.4, w: 4.6, l: 6.1, z: 0, h: 0.1, cx: 2.4, cy: 3.3, cz: 0.1, ck: 'c2',
+      desc: 'Khu vực phía trước tầng trệt vừa làm xưởng gia công máng xối inox vừa dựng xe máy (có nuôi chó Becgie trông nhà).',
+      spatial: 'Diện tích ước lượng ~5m x 6.5m, thông trần cao để xoay vật liệu dài.',
+      legal: 'Nơi Tình lấy xe máy cùng tài sản (tổng 18,5 triệu đồng) để tẩu thoát, cấu thành Tội Cướp tài sản (Đ.168 BLHS).' },
+    { id: 'living', layer: 'ground', name: 'Khu sinh hoạt & Két sắt (Trệt giữa)', short: 'Sinh hoạt & Két sắt', x: 0.2, y: 6.5, w: 3.5, l: 6.3, z: 0, h: 0.1, cx: 1.8, cy: 9.6, cz: 0.1, ck: 'c3',
+      desc: 'Nằm ngay bên dưới sàn gỗ gác lửng. Tối 27 Tết (12/02/2018) gia đình ăn tất niên tại đây; trong nhà có đặt két sắt.',
+      spatial: 'Nằm dưới sàn gác lửng (trần cao 2.6m), chiều dài ~6.3m.',
+      legal: 'Tình xin ứng 5 triệu bất thành tối trước và tìm phá két sắt ngay sau khi gây án là mắt xích chứng minh ý chí chiếm đoạt tài sản.' },
+    { id: 'stairs', layer: 'both', name: 'Cầu thang lên gác lửng', short: 'Cầu thang', x: 3.8, y: 5.8, w: 1.0, l: 2.8, z: 0, h: 2.6, cx: 4.3, cy: 7.2, cz: 1.3, ck: 'warn',
+      desc: 'Cầu thang dốc hẹp nối khu xưởng tầng trệt và mặt sàn gác lửng — nút cổ chai giao thông duy nhất giữa 2 tầng.',
+      spatial: 'Rộng ~1.0m, dài ~2.8m, chênh cao 2.6m.',
+      legal: 'Cấu trúc chỉ có 1 cầu thang duy nhất khiến các nạn nhân ở phòng trong bị chặn đường thoát, rơi vào thế không thể chống cự.' },
+    { id: 'kitchen', layer: 'ground', name: 'Bếp & WC (Phía sau)', short: 'Bếp & WC', x: 0.2, y: 12.8, w: 4.6, l: 3.0, z: 0, h: 0.1, cx: 2.5, cy: 14.3, cz: 0.1, ck: 'muted',
+      desc: 'Khu vực bếp và nhà vệ sinh cuối nhà ống, bao quanh bởi tường nhà liền kề không có cửa hậu thoát ra ngoài.',
+      spatial: 'Diện tích ~5m x 3m phía sau cùng (y = 12.8m đến 16m).',
+      legal: 'Không gian khép kín giải thích vì sao hàng xóm ít nghe tiếng động lúc rạng sáng và đến trưa 30 Tết mới phát hiện.' },
+    { id: 'mezz_worker', layer: 'mezz', name: 'Gác lửng phía trước (Chỗ ngủ của Tình)', short: 'Gác sàn gỗ (Tình)', x: 0.2, y: 6.5, w: 3.6, l: 3.0, z: 2.6, h: 0.12, cx: 2.0, cy: 8.0, cz: 2.75, ck: 'c4',
+      desc: 'Phần sảnh trước của gác lửng lát sàn gỗ, bố trí chỗ ngủ cho nhân công (các thợ khác đã về quê, chỉ còn Tình ở lại).',
+      spatial: 'Ngay sát đầu cầu thang và ngay trước cửa phòng ngủ vợ chồng chủ nhà (~1.5–3m).',
+      legal: 'Tình cố ý thả viên bi sắt trên sàn gỗ lúc 4h sáng khiêu khích và chuẩn bị sẵn dao xếp — yếu tố định khung "có tính chất côn đồ" (Điểm n K1 Đ.123).' },
+    { id: 'mezz_master', layer: 'mezz', name: 'Phòng ngủ 1 (Vợ chồng ông Chinh – bà Hồng)', short: 'PN Vợ chồng', x: 0.2, y: 9.5, w: 4.6, l: 3.0, z: 2.6, h: 0.12, cx: 2.5, cy: 11.0, cz: 2.75, ck: 'err',
+      desc: 'Phòng ngủ của vợ chồng chủ nhà ngay sau chỗ ngủ của Tình trên gác lửng.',
+      spatial: 'Từ cửa phòng ra chỗ Tình đứng chỉ ~1.5–2.5m.',
+      legal: 'Cự ly quá gần trong không gian hẹp khiến nạn nhân bất ngờ, không kịp tự vệ.' },
+    { id: 'mezz_kids', layer: 'mezz', name: 'Phòng ngủ 2 (3 cháu nhỏ)', short: 'PN 3 cháu nhỏ', x: 0.2, y: 12.5, w: 4.6, l: 3.0, z: 2.6, h: 0.12, cx: 2.5, cy: 14.0, cz: 2.75, ck: 'c5',
+      desc: 'Phòng ngủ phía trong cùng của 3 cháu: Mai Xuân Triệu (13t), Mai Huyền Diệu (11t) và Mai Huyền Diệp (6t).',
+      spatial: 'Cuối gác lửng (y = 12.5–15.5m). Muốn xuống tầng trệt phải đi qua phòng bố mẹ và đầu cầu thang.',
+      legal: 'Cấu thành Điểm b K1 Đ.123 (giết người dưới 16 tuổi) và Điểm g (để che giấu tội phạm).' }
+  ];
+
+  var MARKERS = [
+    { label: 'Viên bi sắt', x: 1.9, y: 8.2, z: 2.72, layer: 'mezz', color: '#eab308' },
+    { label: 'Bà Hồng gục', x: 1.8, y: 1.4, z: 0.15, layer: 'ground', color: '#ef4444' },
+    { label: 'Ông Chinh', x: 2.5, y: 10.8, z: 2.72, layer: 'mezz', color: '#ef4444' },
+    { label: '3 cháu nhỏ', x: 2.4, y: 14.0, z: 2.72, layer: 'mezz', color: '#dc2626' },
+    { label: 'Két sắt', x: 0.8, y: 10.6, z: 0.45, layer: 'ground', color: '#06b6d4' },
+    { label: 'Xe máy', x: 1.2, y: 2.5, z: 0.35, layer: 'ground', color: '#3b82f6' }
+  ];
+
+  var STEPS = [
+    { step: 1, time: 'Tối 12/02/2018 (27 Tết)', title: 'Tất niên & Ấm ức trên gác',
+      desc: 'Sau tiệc tất niên, Tình xin ứng 5 triệu đồng không được; nằm trên gác lửng nghe vợ chồng chủ nhà phàn nàn chuyện lười làm và định cho nghỉ việc sau Tết nên sinh lòng thù hận.',
+      spatial: 'Chỗ ngủ của Tình trên gác sàn gỗ (Z = 2.6m) nằm ngay phía trên khu sinh hoạt tầng trệt.',
+      legal: 'Xác lập động cơ tư thù cá nhân, loại trừ hoàn toàn yếu tố phòng vệ hay kích động hợp pháp.',
+      paths: [ { from: [2.0, 9.0, 0.2], to: [4.3, 7.2, 1.4], color: '#f59e0b', dashed: true }, { from: [4.3, 7.2, 1.4], to: [2.0, 8.0, 2.75], color: '#f59e0b', dashed: true } ],
+      focus: [[2.0, 8.0, 2.75]] },
+    { step: 2, time: '04:00 – 13/02/2018', title: 'Thả bi sắt & Đâm bà Hồng',
+      desc: 'Tình cố tình thả viên bi sắt rơi xuống sàn gỗ lúc 4h sáng gây tiếng động lớn. Bà Hồng thức giấc bước ra la mắng liền bị Tình rút dao xếp đâm liên tiếp.',
+      spatial: 'Cự ly từ chỗ Tình (Y ≈ 8.2m) tới cửa phòng ngủ vợ chồng (Y ≈ 9.5m) chỉ khoảng 1.5–2.5m.',
+      legal: 'Chủ động khiêu khích và chuẩn bị sẵn hung khí thể hiện tính chất côn đồ (Điểm n K1 Đ.123).',
+      paths: [ { from: [2.0, 8.2, 2.75], to: [2.3, 9.6, 2.75], color: '#ef4444', dashed: false } ],
+      focus: [[1.9, 8.2, 2.72], [2.3, 9.6, 2.75]] },
+    { step: 3, time: '04:02 – 13/02/2018', title: 'Bà Hồng chạy ra gần cửa chính',
+      desc: 'Bà Hồng bỏ chạy từ trên gác xuống cầu thang hướng ra cửa chính để kêu cứu nhưng bị Tình đuổi theo sát sau đâm gục gần cửa ra vào.',
+      spatial: 'Tổng quãng đường chạy thoát ~10–12m (phòng ngủ gác → cầu thang → sát cửa chính). Cửa đang khóa từ trong.',
+      legal: 'Truy đuổi nạn nhân đã thương tích chạy 10–12m để sát hại tới cùng khẳng định lỗi cố ý trực tiếp và sự tàn độc.',
+      paths: [ { from: [2.3, 9.6, 2.75], to: [4.3, 7.2, 2.75], color: '#ef4444', dashed: false }, { from: [4.3, 7.2, 2.75], to: [4.3, 5.8, 0.2], color: '#ef4444', dashed: false }, { from: [4.3, 5.8, 0.2], to: [1.8, 1.4, 0.2], color: '#ef4444', dashed: false } ],
+      focus: [[1.8, 1.4, 0.2]] },
+    { step: 4, time: '04:05 – 13/02/2018', title: 'Quay lên sát hại ông Chinh & 3 cháu',
+      desc: 'Tình quay ngược lên gác sát hại ông Chinh và cả 3 người con nhỏ trong phòng ngủ để bịt đầu mối.',
+      spatial: 'Chạy ngược ~10m lên lại gác; cầu thang duy nhất bị chặn nên 4 nạn nhân phía trong không có lối thoát.',
+      legal: 'Kích hoạt các điểm tăng nặng: a (2+ người), b (dưới 16 tuổi), g (che giấu tội phạm), i (man rợ) tại K1 Đ.123.',
+      paths: [ { from: [1.8, 1.4, 0.2], to: [4.3, 5.8, 0.2], color: '#dc2626', dashed: false }, { from: [4.3, 5.8, 0.2], to: [4.3, 7.2, 2.75], color: '#dc2626', dashed: false }, { from: [4.3, 7.2, 2.75], to: [2.5, 10.8, 2.75], color: '#dc2626', dashed: false }, { from: [2.5, 10.8, 2.75], to: [2.4, 14.0, 2.75], color: '#dc2626', dashed: false } ],
+      focus: [[2.5, 10.8, 2.72], [2.4, 14.0, 2.72]] },
+    { step: 5, time: 'Sau khi 5 nạn nhân tử vong', title: 'Phá két sắt & Lấy tài sản 18,5tr',
+      desc: 'Tình xuống tầng trệt tìm mở két sắt nhưng không được, rồi lấy xe máy, laptop, điện thoại, nữ trang (định giá 18,5 triệu đồng).',
+      spatial: 'Di chuyển từ gác xuống khu két sắt (giữa nhà) rồi ra chỗ để xe máy gần cửa chính.',
+      legal: 'Cơ sở định tội Cướp tài sản (Đ.168 — 8 năm tù) dựa trên chuỗi thống nhất từ việc xin ứng tiền bất thành đến cạy két sắt.',
+      paths: [ { from: [2.4, 14.0, 2.75], to: [4.3, 7.2, 2.75], color: '#3b82f6', dashed: true }, { from: [4.3, 7.2, 2.75], to: [4.3, 5.8, 0.2], color: '#3b82f6', dashed: true }, { from: [4.3, 5.8, 0.2], to: [0.8, 10.6, 0.2], color: '#3b82f6', dashed: true }, { from: [0.8, 10.6, 0.2], to: [1.2, 2.5, 0.2], color: '#3b82f6', dashed: true } ],
+      focus: [[0.8, 10.6, 0.45], [1.2, 2.5, 0.35]] },
+    { step: 6, time: '13/02 → 15/02/2018', title: 'Khóa cửa nhốt chó & Tẩu thoát',
+      desc: 'Tình thay đồ dính máu, dắt xe máy ra ngoài, khóa cửa nhốt con chó Becgie bên trong rồi trốn về Long An. Trưa 30 Tết mới bị phát hiện.',
+      spatial: 'Từ vị trí xe máy (Y ≈ 2.5m) qua cửa chính (Y = 0m).',
+      legal: 'Tình (SN 29/01/2000) đã đủ 18 tuổi 15 ngày nên đủ điều kiện áp dụng án Tử hình (Đ.40 & Điểm d K1 Đ.55 BLHS).',
+      paths: [ { from: [1.2, 2.5, 0.2], to: [2.0, -1.5, 0.2], color: '#10b981', dashed: false } ],
+      focus: [[2.0, 0.2, 0.2]] }
+  ];
+
+  var state = {
+    layer: 'both', stepIdx: 0, selectedZoneId: null, playing: false, timer: null,
+    yaw: -0.68, pitch: 0.62, zoom: 1.0, dragging: false, lastMouse: { x: 0, y: 0 }, hits: []
+  };
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var probe = document.createElement('canvas');
+  probe.width = 1; probe.height = 1;
+  var pCtx = probe.getContext('2d', { willReadFrequently: true });
+  var cache = new Map();
+
+  function getT() {
+    var cs = getComputedStyle(document.body);
+    var g = function(v, fb) { return cs.getPropertyValue(v).trim() || fb; };
+    return {
+      bg: g('--bg', '#0f172a'), card: g('--card', '#1e293b'), border: g('--border', '#334155'),
+      fg: g('--fg', '#f8fafc'), muted: g('--muted', '#94a3b8'), primary: g('--primary', '#3b82f6'),
+      warn: g('--warn', '#f59e0b'), err: g('--err', '#ef4444'), ok: g('--ok', '#10b981'),
+      c2: g('--c2', '#64748b'), c3: g('--c3', '#0ea5e9'), c4: g('--c4', '#a855f7'), c5: g('--c5', '#f43f5e')
+    };
+  }
+
+  function rgba(c, a) {
+    var rgb = cache.get(c);
+    if (!rgb) {
+      pCtx.clearRect(0, 0, 1, 1);
+      pCtx.fillStyle = '#64748b';
+      pCtx.fillStyle = c;
+      pCtx.fillRect(0, 0, 1, 1);
+      var d = pCtx.getImageData(0, 0, 1, 1).data;
+      rgb = d[0] + ',' + d[1] + ',' + d[2];
+      cache.set(c, rgb);
+    }
+    return 'rgba(' + rgb + ',' + a + ')';
+  }
+
+  function proj3D(x, y, z, cw, ch) {
+    var cx = x - HOUSE.W / 2, cy = y - HOUSE.L / 2, cz = z - 1.5;
+    var cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+    var rx = cx * cosY - cy * sinY, ry = cx * sinY + cy * cosY;
+    var cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+    var ty = ry * cosP - cz * sinP, tz = ry * sinP + cz * cosP;
+    var sc = Math.min(cw, ch) / 18.5 * state.zoom;
+    return { x: cw / 2 + rx * sc, y: ch / 2 - tz * sc, depth: ty };
+  }
+
+  function poly3D(pts, fill, stroke, lw, cw, ch) {
+    var p2 = pts.map(function(p) { return proj3D(p[0], p[1], p[2], cw, ch); });
+    ctx.beginPath();
+    ctx.moveTo(p2[0].x, p2[0].y);
+    for (var i = 1; i < p2.length; i++) ctx.lineTo(p2[i].x, p2[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function box3D(x, y, z, w, l, h, topF, sideF, strk, cw, ch) {
+    var p000 = [x,y,z], p100 = [x+w,y,z], p110 = [x+w,y+l,z], p010 = [x,y+l,z];
+    var p001 = [x,y,z+h], p101 = [x+w,y,z+h], p111 = [x+w,y+l,z+h], p011 = [x,y+l,z+h];
+    var faces = [
+      { pts: [p000,p100,p110,p010], fill: sideF }, { pts: [p000,p100,p101,p001], fill: sideF },
+      { pts: [p100,p110,p111,p101], fill: sideF }, { pts: [p110,p010,p011,p111], fill: sideF },
+      { pts: [p010,p000,p001,p011], fill: sideF }, { pts: [p001,p101,p111,p011], fill: topF }
+    ];
+    faces.forEach(function(f) {
+      var s = 0;
+      f.pts.forEach(function(p) { s += proj3D(p[0], p[1], p[2], cw, ch).depth; });
+      f.d = s / 4;
+    });
+    faces.sort(function(a, b) { return b.d - a.d; });
+    faces.forEach(function(f) { poly3D(f.pts, f.fill, strk, 1, cw, ch); });
+  }
+
+  function arrow3D(pf, pt, col, dash, cw, ch) {
+    var a = proj3D(pf[0], pf[1], pf[2], cw, ch);
+    var b = proj3D(pt[0], pt[1], pt[2], cw, ch);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5;
+    if (dash) ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.setLineDash([]);
+    var ang = Math.atan2(b.y - a.y, b.x - a.x);
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - 8 * Math.cos(ang - Math.PI / 6), b.y - 8 * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(b.x - 8 * Math.cos(ang + Math.PI / 6), b.y - 8 * Math.sin(ang + Math.PI / 6));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  function render3D(cw, ch, T) {
+    state.hits = [];
+    poly3D([[-0.8,-2.2,0],[5.8,-2.2,0],[5.8,0,0],[-0.8,0,0]], rgba(T.muted, 0.14), rgba(T.border, 0.6), 1, cw, ch);
+    var sl = proj3D(2.5, -1.1, 0, cw, ch);
+    ctx.fillStyle = T.muted; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Đường số 7 (Mặt tiền)', sl.x, sl.y);
+
+    var showG = state.layer === 'both' || state.layer === 'ground';
+    var showM = state.layer === 'both' || state.layer === 'mezz';
+    var ws = rgba(T.border, 0.75);
+    poly3D([[0,0,0],[HOUSE.W,0,0],[HOUSE.W,HOUSE.L,0],[0,HOUSE.L,0]], rgba(T.card, 0.45), ws, 1.5, cw, ch);
+    [[0,0],[HOUSE.W,0],[HOUSE.W,HOUSE.L],[0,HOUSE.L]].forEach(function(pt) {
+      var p1 = proj3D(pt[0], pt[1], 0, cw, ch), p2 = proj3D(pt[0], pt[1], HOUSE.H, cw, ch);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.strokeStyle = ws; ctx.lineWidth = 1; ctx.stroke();
+    });
+    poly3D([[0,0,HOUSE.H],[HOUSE.W,0,HOUSE.H],[HOUSE.W,HOUSE.L,HOUSE.H],[0,HOUSE.L,HOUSE.H]], null, rgba(T.border, 0.35), 1, cw, ch);
+
+    var ga = showG ? 0.32 : 0.08, ma = showM ? 0.42 : 0.08;
+    ZONES.filter(function(z) { return z.layer === 'ground'; }).forEach(function(z) {
+      var c = T[z.ck] || T.primary, sel = state.selectedZoneId === z.id, a = sel ? 0.6 : ga;
+      box3D(z.x, z.y, z.z, z.w, z.l, z.h, rgba(c, a), rgba(c, a * 0.7), sel ? T.fg : rgba(c, 0.8), cw, ch);
+    });
+    box3D(0.4, 0, 0, 3.2, 0.15, 2.4, rgba(T.primary, 0.4), rgba(T.primary, 0.22), T.primary, cw, ch);
+
+    var st = ZONES.find(function(z) { return z.id === 'stairs'; });
+    for (var i = 0; i < 9; i++) {
+      var sy = st.y + (i / 9) * st.l, sh = ((i + 1) / 9) * HOUSE.Z;
+      box3D(st.x, sy, 0, st.w, st.l / 9, sh, rgba(T.warn, 0.55), rgba(T.warn, 0.35), rgba(T.warn, 0.9), cw, ch);
+    }
+
+    ZONES.filter(function(z) { return z.layer === 'mezz'; }).forEach(function(z) {
+      var c = T[z.ck] || T.c4, sel = state.selectedZoneId === z.id, a = sel ? 0.65 : ma;
+      box3D(z.x, z.y, z.z, z.w, z.l, z.h, rgba(c, a), rgba(c, a * 0.8), sel ? T.fg : rgba(c, 0.9), cw, ch);
+      if (z.id === 'mezz_master' || z.id === 'mezz_kids') {
+        poly3D([[0.2, z.y, z.z], [4.8, z.y, z.z], [4.8, z.y, z.z + 1.4], [0.2, z.y, z.z + 1.4]], rgba(T.fg, 0.06), rgba(T.border, 0.7), 1, cw, ch);
+      }
+    });
+
+    ZONES.forEach(function(z) {
+      if (state.layer === 'ground' && z.layer === 'mezz') return;
+      if (state.layer === 'mezz' && z.layer === 'ground') return;
+      var p = proj3D(z.cx, z.cy, z.cz + 0.15, cw, ch);
+      ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      var tw = ctx.measureText(z.short).width + 10;
+      ctx.fillStyle = rgba(T.card, 0.88);
+      ctx.strokeStyle = state.selectedZoneId === z.id ? T.primary : rgba(T.border, 0.85);
+      ctx.lineWidth = state.selectedZoneId === z.id ? 1.8 : 1;
+      ctx.beginPath(); ctx.roundRect(p.x - tw / 2, p.y - 10, tw, 20, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = T.fg; ctx.fillText(z.short, p.x, p.y + 4); ctx.restore();
+      state.hits.push({ id: z.id, x: p.x, y: p.y, r: 22 });
+    });
+
+    var cs = STEPS[state.stepIdx];
+    if (cs && cs.paths) cs.paths.forEach(function(p) { arrow3D(p.from, p.to, p.color, p.dashed, cw, ch); });
+
+    MARKERS.forEach(function(m) {
+      if (state.layer === 'ground' && m.layer === 'mezz') return;
+      if (state.layer === 'mezz' && m.layer === 'ground') return;
+      var p = proj3D(m.x, m.y, m.z, cw, ch);
+      var f = cs.focus.some(function(fp) { return Math.hypot(fp[0] - m.x, fp[1] - m.y) < 0.6; });
+      ctx.save();
+      if (f) { ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fillStyle = rgba(m.color, 0.28); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fillStyle = m.color; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = T.fg;
+      ctx.fillText(m.label, p.x + 8, p.y + 4); ctx.restore();
+    });
+  }
+
+  function draw() {
+    var rect = cv.parentElement.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = rect.width * dpr; cv.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var T = getT();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    render3D(rect.width, rect.height, T);
+  }
+
+  function updateUI() {
+    document.querySelectorAll('.layer-btn').forEach(function(b) {
+      b.className = 'layer-btn' + (b.dataset.layer === state.layer ? ' active' : '');
+    });
+    var sp = document.getElementById('step-pills');
+    sp.innerHTML = '';
+    STEPS.forEach(function(s, i) {
+      var b = document.createElement('button');
+      b.className = 'step-btn' + (i === state.stepIdx && !state.selectedZoneId ? ' active' : '');
+      b.innerHTML = '<div class="st-num">Bước ' + s.step + '</div><div class="st-title">' + s.title + '</div>';
+      b.onclick = function() { state.selectedZoneId = null; state.stepIdx = i; updateUI(); };
+      sp.appendChild(b);
+    });
+    document.getElementById('step-cnt').textContent = 'Bước ' + (state.stepIdx + 1) + ' / ' + STEPS.length;
+    document.getElementById('btn-play').textContent = state.playing ? '⏸ Tạm dừng' : '▶ Phát diễn biến';
+
+    if (state.selectedZoneId) {
+      var z = ZONES.find(function(x) { return x.id === state.selectedZoneId; });
+      document.getElementById('d-badge').textContent = z.layer === 'mezz' ? 'Gác lửng' : (z.layer === 'ground' ? 'Tầng trệt' : 'Cầu thang');
+      document.getElementById('d-time').textContent = 'Không gian hiện trường';
+      document.getElementById('d-title').textContent = z.name;
+      document.getElementById('d-desc').textContent = z.desc;
+      document.getElementById('d-spatial').textContent = z.spatial;
+      document.getElementById('d-legal').textContent = z.legal;
+    } else {
+      var s2 = STEPS[state.stepIdx];
+      document.getElementById('d-badge').textContent = 'Diễn biến bước ' + s2.step;
+      document.getElementById('d-time').textContent = s2.time;
+      document.getElementById('d-title').textContent = s2.title;
+      document.getElementById('d-desc').textContent = s2.desc;
+      document.getElementById('d-spatial').textContent = s2.spatial;
+      document.getElementById('d-legal').textContent = s2.legal;
+    }
+
+    var zl = document.getElementById('zone-list');
+    zl.innerHTML = '';
+    ZONES.forEach(function(z) {
+      var b = document.createElement('button');
+      b.className = 'zone-btn' + (state.selectedZoneId === z.id ? ' active' : '');
+      var tag = z.layer === 'mezz' ? 'Gác' : (z.layer === 'ground' ? 'Trệt' : 'Trệt↔Gác');
+      b.innerHTML = '<span>' + z.name + '</span><span class="zone-tag">' + tag + '</span>';
+      b.onclick = function() { state.selectedZoneId = (state.selectedZoneId === z.id) ? null : z.id; updateUI(); };
+      zl.appendChild(b);
+    });
+    draw();
+  }
+
+  document.getElementById('btn-theme').onclick = function() { document.body.classList.toggle('light'); cache.clear(); draw(); };
+  document.querySelectorAll('.layer-btn').forEach(function(b) { b.onclick = function() { state.layer = b.dataset.layer; updateUI(); }; });
+  document.getElementById('cam-iso').onclick = function() { state.yaw = -0.68; state.pitch = 0.62; state.zoom = 1.0; draw(); };
+  document.getElementById('cam-front').onclick = function() { state.yaw = 0.02; state.pitch = 0.35; state.zoom = 1.05; draw(); };
+  document.getElementById('cam-top').onclick = function() { state.yaw = 0.0; state.pitch = 1.48; state.zoom = 1.05; draw(); };
+  document.getElementById('cam-reset').onclick = function() { state.yaw = -0.68; state.pitch = 0.62; state.zoom = 1.0; state.selectedZoneId = null; updateUI(); };
+  document.getElementById('btn-prev').onclick = function() { state.selectedZoneId = null; state.stepIdx = (state.stepIdx - 1 + STEPS.length) % STEPS.length; updateUI(); };
+  document.getElementById('btn-next').onclick = function() { state.selectedZoneId = null; state.stepIdx = (state.stepIdx + 1) % STEPS.length; updateUI(); };
+  document.getElementById('btn-play').onclick = function() {
+    state.playing = !state.playing;
+    if (state.playing) {
+      state.selectedZoneId = null;
+      state.timer = setInterval(function() { state.stepIdx = (state.stepIdx + 1) % STEPS.length; updateUI(); }, 3000);
+    } else { clearInterval(state.timer); }
+    updateUI();
+  };
+
+  var downPos = { x: 0, y: 0 };
+  cv.addEventListener('pointerdown', function(e) { state.dragging = true; state.lastMouse = { x: e.clientX, y: e.clientY }; downPos = { x: e.clientX, y: e.clientY }; });
+  window.addEventListener('pointermove', function(e) {
+    if (!state.dragging) return;
+    state.yaw += (e.clientX - state.lastMouse.x) * 0.008;
+    state.pitch = Math.max(0.15, Math.min(1.52, state.pitch + (e.clientY - state.lastMouse.y) * 0.008));
+    state.lastMouse = { x: e.clientX, y: e.clientY };
+    draw();
+  });
+  window.addEventListener('pointerup', function(e) {
+    if (!state.dragging) return;
+    state.dragging = false;
+    if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 5) {
+      var rect = cv.getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top;
+      for (var i = state.hits.length - 1; i >= 0; i--) {
+        var h = state.hits[i];
+        if (Math.hypot(px - h.x, py - h.y) <= Math.max(20, h.r)) {
+          state.selectedZoneId = (state.selectedZoneId === h.id) ? null : h.id;
+          updateUI(); return;
+        }
+      }
+    }
+  });
+  cv.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    state.zoom = Math.max(0.55, Math.min(2.2, state.zoom - e.deltaY * 0.001));
+    draw();
+  }, { passive: false });
+  window.addEventListener('resize', draw);
+  updateUI();
+})();
+</script>
+</body>
+</html>

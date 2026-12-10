@@ -11,17 +11,14 @@
             "id": "1fde983c818358a7",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "Tình huống Luật Random/Mô Hình IRAC (01-2017-DS-ST).canvas",
-                "viewState": {
-                  "x": -382.7277291424597,
-                  "y": -564.5462451533406,
-                  "zoom": -0.3662322890276791
-                }
+                "file": "Tình huống Luật Random/Quận Bình Tân, TP.HCM sát hại 5 người..md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "Mô Hình IRAC (01-2017-DS-ST)"
+              "icon": "lucide-file",
+              "title": "Quận Bình Tân, TP.HCM sát hại 5 người."
             }
           }
         ]
@@ -86,7 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 279.5
   },
   "right": {
     "id": "b80eeb4fe7b7b2d7",
@@ -102,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Welcome.md",
+                "file": "Tình huống Luật Random/Mô Hình IRAC (01-2017-DS-ST).canvas",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -159,7 +156,22 @@
             }
           },
           {
-            "id": "d3550f07025b0598",
+            "id": "22cad54fc44c692f",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Tình huống Luật Random/Quận Bình Tân, TP.HCM sát hại 5 người..md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          },
+          {
+            "id": "cb8198636fa4b5ee",
             "type": "leaf",
             "state": {
               "type": "antigravity-hub-view",
@@ -169,7 +181,7 @@
             }
           },
           {
-            "id": "7237fa89b441c519",
+            "id": "b94cca0b27a08b86",
             "type": "leaf",
             "state": {
               "type": "git-view",
@@ -179,11 +191,11 @@
             }
           }
         ],
-        "currentTab": 5
+        "currentTab": 6
       }
     ],
     "direction": "horizontal",
-    "width": 646.5
+    "width": 741.5
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -200,11 +212,15 @@
   },
   "active": "1fde983c818358a7",
   "lastOpenFiles": [
+    "Tình huống Luật Random/Mo_hinh_3D_Binh_Tan_2018.svg",
     "Tình huống Luật Random/Bản án số 01-2017-DS-ST (26-4-2017) Phú Thọ.md",
-    "Luật Dân Sự/Khái Niệm Không Biết.md",
+    "Câu hỏi cho Tình huống 01-2017...md",
+    "Tình huống Luật Random/Quận Bình Tân, TP.HCM sát hại 5 người..md",
+    "Tình huống Luật Random/Mô phỏng hiện trường Bình Tân (02-2018).html",
     "Tình huống Luật Random/Mô Hình IRAC (01-2017-DS-ST).canvas",
     "Vạn Câu Hỏi Liên Kết/Câu hỏi cho Tình huống 01-2017..md",
     "TÌnh Huống Thực Tế/Drugging of Addicted Person..md",
+    "Luật Dân Sự/Khái Niệm Không Biết.md",
     "Untitled.canvas",
     "TÌnh Huống Thực Tế",
     "Vạn Câu Hỏi Liên Kết",
@@ -221,7 +237,6 @@
     "00_Meta/scripts/build_graph.py.tmp.6848.55c45862e7d1",
     "00_Meta/scripts/build_graph.py.tmp.6848.bc760291e74b",
     "01_Van_Ban_Goc/Luat/2015_Luat_Dan_Su.md",
-    "00_Meta/scripts/build_graph.py",
     "03_Chu_De/CHUDE_Chuyen_Nhuong_SHTT.md",
     "04_An_Le/An_Le_Toa_Cao/AL_2023_TC_001234.md",
     "02_Dieu_Khoan/2015_Luat_Dan_Su/Dieu_0420.md",
